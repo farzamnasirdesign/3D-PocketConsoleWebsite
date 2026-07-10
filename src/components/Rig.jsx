@@ -115,7 +115,7 @@ export default function Rig() {
     }
 
     // fit narrow viewports — the console must never wall-to-wall the frame
-    const fit = viewport.aspect < 0.8 ? 0.74 : viewport.aspect < 1.1 ? 0.88 : 1;
+    const fit = viewport.aspect < 0.8 ? 0.74 : viewport.aspect < 1.35 ? 0.85 : 1;
     g.position.copy(pos);
     g.rotation.set(rot.x, rot.y, rot.z);
     g.scale.setScalar(s * fit);
