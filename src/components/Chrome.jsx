@@ -1,11 +1,12 @@
-// Fixed backdrop layers behind the canvas: stage color (black↔white
-// inversion), 3-column vitrine panels with dotted texture, and the
-// giant hero wordmark that reads through the panel gaps.
+// Fixed backdrop layers behind the canvas: stage color (black ↔
+// dive-sky ↔ white), 3-column vitrine panels with dotted texture,
+// and the giant wordmarks that read through the panel gaps.
 import { useRef } from 'react';
 import { useProgressEffect } from '../useProgressEffect.js';
-import { whiteAmount, win, smooth } from '../ranges.js';
+import { whiteAmount, skyAmount, win, smooth } from '../ranges.js';
 
 const BLACK = [10, 10, 11];
+const SKY = [126, 196, 244];
 const WHITE = [236, 236, 236];
 
 export default function Chrome() {
@@ -16,23 +17,27 @@ export default function Chrome() {
 
   useProgressEffect((p) => {
     const w = whiteAmount(p);
+    const sky = skyAmount(p);
     if (bg.current) {
-      const c = BLACK.map((b, i) => Math.round(b + (WHITE[i] - b) * w));
+      // black → sky (dive) → white (big screen) → back to black
+      const c = BLACK.map((b, i) => {
+        const s = b + (SKY[i] - b) * sky;
+        return Math.round(s + (WHITE[i] - s) * w);
+      });
       bg.current.style.backgroundColor = `rgb(${c.join(',')})`;
-      // expanding-light feel: radial highlight grows with the wipe
-      bg.current.style.setProperty('--wipe', `${w * 150}%`);
+      bg.current.style.setProperty('--wipe', `${Math.max(w, sky) * 150}%`);
     }
     if (panels.current) {
-      panels.current.style.opacity = (1 - w) * (1 - smooth(p, 0.9, 0.96) * 0.5);
+      panels.current.style.opacity = (1 - w) * (1 - sky) * (1 - smooth(p, 0.91, 0.965) * 0.5);
     }
     if (mark.current) {
-      const o = 1 - smooth(p, 0.09, 0.16);
+      const o = 1 - smooth(p, 0.072, 0.13);
       mark.current.style.opacity = o * 0.9;
       mark.current.style.transform = `translateY(${p * -180}px) scale(${1 + p * 0.4})`;
     }
     if (markLight.current) {
       // light-section wordmark, occluded by the floating consoles
-      const o = win(p, 0.49, 0.545, 0.645, 0.695);
+      const o = win(p, 0.585, 0.63, 0.675, 0.715);
       markLight.current.style.opacity = o;
       markLight.current.style.transform = `translateX(-50%) translateY(${(1 - o) * 30}%)`;
     }

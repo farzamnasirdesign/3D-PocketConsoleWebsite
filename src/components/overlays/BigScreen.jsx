@@ -9,11 +9,11 @@ export default function BigScreen() {
 
   useProgressEffect((p) => {
     if (!root.current) return;
-    const vis = win(p, 0.475, 0.53, 0.655, 0.70);
+    const vis = win(p, 0.575, 0.615, 0.685, 0.72);
     root.current.style.opacity = vis;
     root.current.style.visibility = vis > 0.01 ? 'visible' : 'hidden';
     root.current.style.pointerEvents = vis > 0.5 ? 'auto' : 'none';
-    root.current.style.setProperty('--reveal', `${(1 - smooth(p, 0.49, 0.55)) * 110}%`);
+    root.current.style.setProperty('--reveal', `${(1 - smooth(p, 0.585, 0.64)) * 110}%`);
   });
 
   return (

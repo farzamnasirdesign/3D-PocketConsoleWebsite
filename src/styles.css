@@ -43,7 +43,7 @@ button {
 img { max-width: 100%; display: block; }
 
 .mono { font-family: var(--mono); }
-.scroll-space { height: 700vh; } /* master scroll runway */
+.scroll-space { height: 850vh; } /* master scroll runway */
 
 /* ---------------- stage layers (fixed, z-ordered) ---------------- */
 .stage-bg      { position: fixed; inset: 0; z-index: 1; background: var(--bg-black); }
@@ -418,6 +418,56 @@ h1 .line, h2 .line {
   border: 1px solid rgba(244, 244, 245, 0.14);
   border-radius: 4px;
   backdrop-filter: blur(4px);
+}
+
+/* ================= DIVE overlay ================= */
+.pix-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    repeating-conic-gradient(rgba(126, 196, 244, 0.25) 0% 25%, transparent 0% 50%) 0 0 / 14px 14px,
+    #f4faff;
+}
+.dive-overlay { opacity: 0; visibility: hidden; color: #fff; }
+.dive-head {
+  position: absolute;
+  top: calc(var(--pad) + 58px);
+  left: var(--pad);
+  text-shadow: 0 2px 24px rgba(20, 60, 110, 0.35);
+}
+.dive-head .kicker { margin-bottom: 16px; color: rgba(255, 255, 255, 0.75); }
+.dive-head h2 { font-size: clamp(34px, 5.6vw, 78px); }
+.dive-head em { font-style: italic; font-stretch: 105%; }
+.dive-hud {
+  position: absolute;
+  top: calc(var(--pad) + 64px);
+  right: var(--pad);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-shadow: 0 2px 16px rgba(20, 60, 110, 0.4);
+}
+.hud-chip {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+}
+.hud-score strong { font-weight: 700; }
+.dive-caption {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad) + 6px);
+  translate: -50% 0;
+  font-size: 10px;
+  letter-spacing: 0.34em;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 2px 12px rgba(20, 60, 110, 0.4);
 }
 
 /* ================= FOOTER overlay ================= */

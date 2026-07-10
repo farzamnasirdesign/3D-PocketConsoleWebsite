@@ -22,13 +22,16 @@ npm run build && npm run preview
 
 ## Scroll map (retune in `src/ranges.js`)
 
-| p range     | Scene                                            |
-| ----------- | ------------------------------------------------ |
-| 0.00 – 0.15 | HERO — floating console, giant wordmark          |
-| 0.15 – 0.45 | DOCK — console docks, game screens glitch-swap   |
-| 0.45 – 0.70 | BIG SCREEN — white inversion, dual consoles      |
-| 0.70 – 0.92 | EXPLODED — 7-layer teardown + reassembly + spin  |
-| 0.92 – 1.00 | FOOTER — standby dim, CTA                        |
+| p range     | Scene                                                          |
+| ----------- | -------------------------------------------------------------- |
+| 0.00 – 0.12 | HERO — floating console, giant wordmark                        |
+| 0.12 – 0.36 | DOCK — console docks, game screens glitch-swap                 |
+| 0.36 – 0.55 | DIVE — camera pushes INTO the screen; the last game becomes a  |
+|             | 3D voxel world (built from the same pixel-art canvas) and the  |
+|             | fly-through exits upward into the white room                   |
+| 0.55 – 0.72 | BIG SCREEN — white inversion, dual consoles                    |
+| 0.72 – 0.93 | EXPLODED — 7-layer teardown + reassembly + spin                |
+| 0.93 – 1.00 | FOOTER — standby dim, CTA                                      |
 
 ## Architecture
 

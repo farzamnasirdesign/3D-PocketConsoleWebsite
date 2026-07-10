@@ -19,7 +19,7 @@ export default function Hero({ loaded }) {
 
   useProgressEffect((p) => {
     if (!root.current) return;
-    const out = smooth(p, 0.07, 0.145);
+    const out = smooth(p, 0.06, 0.115);
     root.current.style.opacity = 1 - out;
     root.current.style.transform = `translateY(${out * -60}px)`;
     root.current.style.pointerEvents = p > 0.1 ? 'none' : 'auto';

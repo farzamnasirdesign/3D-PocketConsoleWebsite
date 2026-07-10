@@ -3,6 +3,7 @@ const listeners = new Set();
 
 export const store = {
   p: 0,          // raw global scroll progress 0..1 (Lenis-smoothed)
+  sp: 0,         // scrub-smoothed progress (written by Rig each frame)
   loaded: false, // preloader finished
 };
 

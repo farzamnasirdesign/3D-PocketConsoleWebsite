@@ -8,7 +8,7 @@ export default function Footer() {
 
   useProgressEffect((p) => {
     if (!root.current) return;
-    const vis = smooth(p, 0.935, 0.98);
+    const vis = smooth(p, 0.945, 0.985);
     root.current.style.opacity = vis;
     root.current.style.visibility = vis > 0.01 ? 'visible' : 'hidden';
     root.current.style.pointerEvents = vis > 0.5 ? 'auto' : 'none';

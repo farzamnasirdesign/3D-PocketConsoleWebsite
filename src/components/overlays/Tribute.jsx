@@ -17,19 +17,21 @@ export default function Tribute() {
 
   useProgressEffect((p) => {
     if (!root.current) return;
-    const vis = win(p, 0.16, 0.215, 0.425, 0.47);
+    const vis = win(p, 0.13, 0.175, 0.33, 0.368);
     root.current.style.opacity = vis;
     root.current.style.visibility = vis > 0.01 ? 'visible' : 'hidden';
     root.current.style.pointerEvents = vis > 0.5 ? 'auto' : 'none';
     if (head.current) {
-      const inA = smooth(p, 0.165, 0.22);
+      const inA = smooth(p, 0.135, 0.185);
       head.current.style.setProperty('--reveal', `${(1 - inA) * 110}%`);
     }
 
-    // active game index tracks the rig's swap math
+    // active game index tracks the rig's swap math — the label flips
+    // only once the pixel-dissolve has visually completed (~frac 0.8)
     const f = clamp01(range(p, SWAP[0], SWAP[1])) * 3;
-    const i = Math.min(3, Math.round(f));
-    const frac = f - Math.min(2, Math.floor(f));
+    const base = Math.min(2, Math.floor(f));
+    const frac = f - base;
+    const i = Math.min(3, frac > 0.8 ? base + 1 : base);
 
     const prev = frames.games[(i + 3) % 4];
     const next = frames.games[(i + 1) % 4];

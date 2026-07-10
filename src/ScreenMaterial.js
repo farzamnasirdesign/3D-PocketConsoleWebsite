@@ -11,6 +11,7 @@ export function createScreenMaterial(texA, texB) {
       uGlitch: { value: 1 },     // transition style strength
       uTime: { value: 0 },
       uBrightness: { value: 1 }, // dims to standby in footer
+      uWhiteout: { value: 0 },   // screen blows out white as the camera dives in
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -26,6 +27,7 @@ export function createScreenMaterial(texA, texB) {
       uniform float uGlitch;
       uniform float uTime;
       uniform float uBrightness;
+      uniform float uWhiteout;
       varying vec2 vUv;
 
       float hash(float n) { return fract(sin(n) * 43758.5453123); }
@@ -62,6 +64,8 @@ export function createScreenMaterial(texA, texB) {
         float vig = 1.0 - 0.35 * length(uv - 0.5);
         // overdrive for bloom
         col *= vig * uBrightness * 1.55;
+        // dive whiteout — hot enough that bloom floods the frame
+        col = mix(col, vec3(1.6), uWhiteout);
         gl_FragColor = vec4(col, 1.0);
       }
     `,

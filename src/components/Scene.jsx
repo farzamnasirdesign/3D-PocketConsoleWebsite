@@ -5,6 +5,7 @@ import { Canvas } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing';
 import Rig from './Rig.jsx';
+import DiveWorld from './DiveWorld.jsx';
 import { isCoarse, prefersReducedMotion } from '../store.js';
 
 export default function Scene() {
@@ -31,6 +32,7 @@ export default function Scene() {
             <Lightformer intensity={0.5} position={[0, -3, 2]} scale={[6, 1.5, 1]} color="#3d4a7a" />
           </Environment>
           <Rig />
+          <DiveWorld />
           {/* MSAA on the composer keeps edges crisp (canvas AA is bypassed by post) */}
           <EffectComposer multisampling={light ? 4 : 0}>
             <Bloom mipmapBlur intensity={0.5} luminanceThreshold={0.74} luminanceSmoothing={0.2} radius={0.68} />

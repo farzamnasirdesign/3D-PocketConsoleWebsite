@@ -209,6 +209,75 @@ export function drawVisualizer(ctx, t) {
   }
 }
 
+// ---------- DIVE LEVEL: a long CLOUD RUNNER strip, drawn as pixels
+// then read back into voxel data for the 3D fly-through ----------
+const LVL = {
+  grass: '#4caf50', dirt: '#8a5a2b', block: '#f7c45e', brick: '#c96f2f',
+  cloud: '#ffffff', hill: '#2e8b39', coin: '#ffd23f',
+};
+
+export function buildDiveLevel() {
+  const W = 240, H = 44;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  const gaps = [[58, 64], [118, 126], [176, 182]];
+  const onGround = (x) => !gaps.some(([a, b]) => x >= a && x < b);
+  // baseline ground
+  for (let x = 0; x < W; x++) {
+    if (!onGround(x)) continue;
+    px(ctx, x, 37, 1, 1, LVL.grass);
+    px(ctx, x, 38, 1, 3, LVL.dirt);
+  }
+  // rolling background hills
+  for (const [hx, hw] of [[8, 26], [76, 30], [146, 24], [204, 30]]) {
+    for (let i = 0; i < hw; i++) {
+      const h = Math.round(Math.sin((i / hw) * Math.PI) * 5);
+      if (h > 0) px(ctx, hx + i, 37 - h, 1, h, LVL.hill);
+    }
+  }
+  // floating terraces
+  const terrace = (a, b, row) => {
+    for (let x = a; x < b; x++) { px(ctx, x, row, 1, 1, LVL.grass); px(ctx, x, row + 1, 1, 2, LVL.dirt); }
+  };
+  terrace(68, 92, 31);
+  terrace(148, 170, 27);
+  // brick staircase near the end
+  for (let s = 0; s < 6; s++) px(ctx, 206 + s * 3, 37 - (s + 1) * 2, 3, (s + 1) * 2, LVL.brick);
+  // question blocks (2x2 so they read chunky in 3D)
+  for (const [bx, by] of [[30, 29], [36, 29], [58, 25], [86, 27], [104, 29], [110, 26], [133, 29], [142, 26], [156, 24], [170, 25], [188, 28], [204, 26]]) {
+    px(ctx, bx, by, 2, 2, LVL.block);
+  }
+  // coin arcs
+  for (const [cx, cy] of [[48, 28], [52, 26], [56, 26], [60, 28], [76, 24], [80, 22], [84, 24], [96, 25], [100, 23], [122, 27], [126, 25], [130, 27], [146, 22], [150, 20], [163, 22], [176, 26], [180, 24], [196, 27], [200, 25], [210, 22], [214, 20], [222, 24], [226, 22]]) {
+    px(ctx, cx, cy, 1, 1, LVL.coin);
+  }
+  // clouds
+  for (const [cx, cy, cw] of [[14, 17, 10], [52, 14, 14], [98, 18, 12], [140, 15, 16], [190, 17, 12], [225, 14, 10]]) {
+    px(ctx, cx, cy, cw, 3, LVL.cloud);
+    px(ctx, cx + 2, cy - 2, cw - 4, 2, LVL.cloud);
+  }
+
+  // read pixels back → voxel lists
+  const data = ctx.getImageData(0, 0, W, H).data;
+  const hex = (r, g, b) => '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('');
+  const solids = [], coins = [];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (data[i + 3] < 10) continue;
+      const col = hex(data[i], data[i + 1], data[i + 2]);
+      const wy = H - 1 - y; // flip: canvas y-down → world y-up
+      if (col === LVL.coin) coins.push({ x, y: wy });
+      else if (col === LVL.cloud) solids.push({ x, y: wy, c: '#dbe9f2', z: -3.4, s: 1.4 });
+      else if (col === LVL.hill) solids.push({ x, y: wy, c: '#3f7f56', z: -2.6, s: 1 });
+      else solids.push({ x, y: wy, c: col, z: 0, s: 1 });
+    }
+  }
+  return { solids, coins, W, H, charCol: 46 };
+}
+
 function buildStatic(drawFn) {
   const c = makeCanvas();
   drawFn(c.getContext('2d'));
@@ -223,19 +292,21 @@ export function getGameFrames() {
   const vctx = vc.getContext('2d');
   drawVisualizer(vctx, 0);
 
+  // order matters: the library ends on CLOUD RUNNER because the DIVE
+  // scene falls into that game's world
   cache = {
     visualizer: { canvas: vc, ctx: vctx },
     games: [
-      buildStatic(drawPlatformer),
       buildStatic(drawShooter),
       buildStatic(drawRacer),
       buildStatic(drawPuzzle),
+      buildStatic(drawPlatformer),
     ],
     meta: [
-      { title: 'CLOUD RUNNER', tag: 'PLATFORM · 1989' },
       { title: 'VOID PATROL', tag: 'SHOOTER · 1991' },
       { title: 'SUNSET GP', tag: 'RACING · 1992' },
       { title: 'QUADRA', tag: 'PUZZLE · 1990' },
+      { title: 'CLOUD RUNNER', tag: 'PLATFORM · 1989' },
     ],
   };
   return cache;

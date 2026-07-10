@@ -6,6 +6,7 @@ import Cursor from './components/Cursor.jsx';
 import Preloader from './components/Preloader.jsx';
 import Hero from './components/overlays/Hero.jsx';
 import Tribute from './components/overlays/Tribute.jsx';
+import Dive from './components/overlays/Dive.jsx';
 import BigScreen from './components/overlays/BigScreen.jsx';
 import Exploded from './components/overlays/Exploded.jsx';
 import Footer from './components/overlays/Footer.jsx';
@@ -26,6 +27,7 @@ export default function App() {
           </Suspense>
           <Hero loaded={loaded} />
           <Tribute />
+          <Dive />
           <BigScreen />
           <Exploded />
           <Footer />

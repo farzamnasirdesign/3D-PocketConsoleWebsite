@@ -10,10 +10,10 @@ export default function Exploded() {
 
   useProgressEffect((p) => {
     if (!root.current) return;
-    const vis = win(p, 0.725, 0.775, 0.885, 0.925);
+    const vis = win(p, 0.745, 0.795, 0.905, 0.94);
     root.current.style.opacity = vis;
     root.current.style.visibility = vis > 0.01 ? 'visible' : 'hidden';
-    root.current.style.setProperty('--reveal', `${(1 - smooth(p, 0.735, 0.79)) * 110}%`);
+    root.current.style.setProperty('--reveal', `${(1 - smooth(p, 0.755, 0.81)) * 110}%`);
   });
 
   return (
