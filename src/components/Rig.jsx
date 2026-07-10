@@ -30,6 +30,7 @@ export default function Rig() {
   const bone = useRef();
   const backTile = useRef();
   const shadow = useRef();
+  const teardownLight = useRef();
   const layers = useRef({});
   const boneLayers = useRef({});
   const tileLayers = useRef({});
@@ -70,7 +71,7 @@ export default function Rig() {
     const HERO = { pos: [0, 0.06, 0], rot: [0.24, -0.42, 0.02], s: 1 };
     const DOCK = { pos: [0, -0.46, 1.02], rot: [0.05, 0, 0], s: 1.18 };
     const BIGK = { pos: [-0.6, -0.22, 0.25], rot: [0.1, 0.35, 0], s: 0.92 };
-    const EXPL = { pos: [0, 0.02, 0.15], rot: [0.32, 0.62, 0.06], s: 0.9 };
+    const EXPL = { pos: [0.05, -0.02, 0.05], rot: [0.5, 0.48, 0.02], s: 0.7 };
     const REST = { pos: [0.48, -0.15, 0.3], rot: [0.16, -0.3, 0], s: 1.02 };
 
     const d1 = smooth(p, 0.15, 0.27);   // hero → dock
@@ -133,7 +134,8 @@ export default function Rig() {
       const frac = f - i;
       u.uTexA.value = frames.games[i].texture;
       u.uTexB.value = frames.games[Math.min(3, i + 1)].texture;
-      u.uMix.value = THREE.MathUtils.smoothstep(frac, 0.72, 0.95);
+      // long, gentle swap window — each game holds, then eases into the next
+      u.uMix.value = THREE.MathUtils.smoothstep(frac, 0.5, 0.94);
     }
     // dim to standby at the footer
     u.uBrightness.value = 1 - smooth(p, 0.93, 0.985) * 0.9;
@@ -141,19 +143,19 @@ export default function Rig() {
     // ============ EXPLODE / REASSEMBLE ============
     const e = smooth(p, 0.745, 0.83) * (1 - smooth(p, 0.852, 0.9));
     const L = layers.current;
-    LAYERS.forEach(([name, off], i) => {
+    LAYERS.forEach(([name, off, , , , lat], i) => {
       const layer = L[name];
       if (!layer) return;
       // staggered per-layer ease with a tiny overshoot on reassembly
       const le = easeOut(range(e, i * 0.045, 0.72 + i * 0.04));
       const over = Math.sin(le * Math.PI) * 0.035;
-      layer.position.z = off * (le + over) * 0.92;
-      layer.rotation.z = (i % 2 ? 0.045 : -0.045) * le;
-      layer.rotation.x = -0.06 * le * Math.sign(off);
+      layer.position.z = off * (le + over) * 1.5;
+      layer.position.x = lat[0] * le;
+      layer.position.y = lat[1] * le;
+      layer.rotation.z = (i % 2 ? 0.03 : -0.03) * le;
+      layer.rotation.x = -0.05 * le * Math.sign(off);
       if (L.labelEls && L.labelEls[i]) {
-        const lo = range(e, 0.55, 0.85);
-        L.labelEls[i].style.opacity = lo;
-        L.labelEls[i].style.transform = `translateY(${(1 - lo) * 8}px)`;
+        L.labelEls[i].style.opacity = range(e, 0.55, 0.85);
       }
     });
 
@@ -179,6 +181,11 @@ export default function Rig() {
       backTile.current.scale.setScalar(0.34 * (0.6 + show * 0.4));
     }
 
+    // extra fill so the separated layers stay readable against the dark stage
+    if (teardownLight.current) {
+      teardownLight.current.intensity = 11 * win(p, 0.72, 0.78, 0.885, 0.93);
+    }
+
     // contact shadow strength follows how "grounded" the console is
     if (shadow.current) {
       shadow.current.visible = whiteAmount(p) < 0.5;
@@ -196,6 +203,7 @@ export default function Rig() {
       <group ref={backTile} visible={false}>
         <Console variant="bone" screenMaterial={boneMat} layersRef={tileLayers} />
       </group>
+      <pointLight ref={teardownLight} position={[1.6, 1.2, 2.6]} intensity={0} color="#dfe6ff" distance={8} />
       <ContactShadows ref={shadow} position={[0, -1.15, 0]} opacity={0.5} scale={6} blur={2.6} far={2.2} color="#000000" frames={60} />
     </>
   );

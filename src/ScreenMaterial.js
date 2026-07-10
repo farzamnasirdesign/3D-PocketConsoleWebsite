@@ -40,17 +40,17 @@ export function createScreenMaterial(texA, texB) {
 
       void main() {
         vec2 uv = vUv;
-        // transition energy peaks mid-swap
+        // transition energy peaks mid-swap (kept subtle — clean, not broken-signal)
         float energy = uGlitch * (1.0 - abs(2.0 * uMix - 1.0));
-        // horizontal slice tearing
-        float band = floor(uv.y * 22.0);
-        uv.x += (hash(band + floor(uTime * 24.0)) - 0.5) * 0.22 * energy * energy;
-        float shift = 0.012 * energy;
+        // faint horizontal slice drift
+        float band = floor(uv.y * 18.0);
+        uv.x += (hash(band + floor(uTime * 8.0)) - 0.5) * 0.045 * energy * energy;
+        float shift = 0.005 * energy;
         vec3 a = shiftSample(uTexA, uv, shift);
         vec3 b = shiftSample(uTexB, uv, shift);
-        // pixel-dissolve between frames
+        // wide, soft pixel-dissolve between frames
         float d = hash2(floor(uv * vec2(40.0, 36.0)));
-        float m = smoothstep(d - 0.15, d + 0.15, uMix * 1.3 - 0.15);
+        float m = smoothstep(d - 0.35, d + 0.35, uMix * 1.7 - 0.35);
         vec3 col = mix(a, b, m);
         // LCD sub-pixel grid
         vec2 cell = fract(uv * vec2(160.0, 144.0));

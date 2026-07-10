@@ -20,7 +20,12 @@ export default function ScrollController({ children }) {
       syncTouch: false,
     });
     window.__lenis = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
+    // Lenis is the single source of truth for progress; ScrollTrigger
+    // stays synced for any pinned/scrubbed tweens added later.
+    lenis.on('scroll', (e) => {
+      ScrollTrigger.update();
+      if (e.limit > 0) setProgress(Math.min(1, Math.max(0, e.scroll / e.limit)));
+    });
     const raf = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
@@ -30,9 +35,10 @@ export default function ScrollController({ children }) {
       start: 'top top',
       end: 'bottom bottom',
       scrub: true,
-      onUpdate: (self) => setProgress(self.progress),
     });
-    setProgress(0);
+    // honor a restored scroll position on load
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
 
     // hold scroll until preloader finishes
     if (!store.loaded) lenis.stop();
